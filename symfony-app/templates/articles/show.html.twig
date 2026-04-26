@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'Article{% endblock %}
+
+{% block body %}
+    <h1>Détails de l'Article</h1>
+
+    <div class="card" style="width: 18rem;">
+        <div class="card-body">
+            <h5 class="card-title">{{ article.nom }}</h5>
+            <p class="card-text">Prix : {{ article.prix }} €</p>
+            <a href="/" class="btn btn-secondary">Retour</a>
+            <a href="/article/edit/{{ article.id }}" class="btn btn-warning">Modifier</a>
+        </div>
+    </div>
+{% endblock %}

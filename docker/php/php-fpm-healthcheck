@@ -1,0 +1,16 @@
+#!/bin/sh
+# PHP-FPM Healthcheck Script
+
+# Check if PHP-FPM is running
+if ! pgrep -x "php-fpm" > /dev/null; then
+    echo "PHP-FPM is not running"
+    exit 1
+fi
+
+# Check if we can connect to PHP-FPM via socket or port
+if nc -z localhost 9000 2>/dev/null || [ -S /var/run/php/php-fpm.sock ]; then
+    exit 0
+fi
+
+echo "PHP-FPM is not accepting connections"
+exit 1

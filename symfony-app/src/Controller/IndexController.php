@@ -3,15 +3,15 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\Category;
+use App\Form\ArticleType;
+use App\Form\CategoryType;
 use App\Repository\ArticleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 
 class IndexController extends AbstractController
 {
@@ -20,6 +20,26 @@ class IndexController extends AbstractController
     public function __construct(EntityManagerInterface $entityManager)
     {
         $this->entityManager = $entityManager;
+    }
+
+    #[Route('/category/newCat', name: 'new_category')]
+    public function newCategory(Request $request): Response
+    {
+        $category = new Category();
+        $form = $this->createForm(CategoryType::class, $category);
+        
+        $form->handleRequest($request);
+        
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->persist($category);
+            $this->entityManager->flush();
+            
+            return $this->redirectToRoute('article_list');
+        }
+        
+        return $this->render('articles/newCategory.html.twig', [
+            'form' => $form->createView()
+        ]);
     }
 
     #[Route('/', name: 'article_list')]
@@ -48,14 +68,7 @@ class IndexController extends AbstractController
     public function new(Request $request): Response
     {
         $article = new Article();
-        $form = $this->createFormBuilder($article)
-            ->add('nom', TextType::class, ['attr' => ['class' => 'form-control']])
-            ->add('prix', NumberType::class, ['attr' => ['class' => 'form-control']])
-            ->add('save', SubmitType::class, [
-                'label' => 'Créer',
-                'attr' => ['class' => 'btn btn-primary mt-3']
-            ])
-            ->getForm();
+        $form = $this->createForm(ArticleType::class, $article);
 
         $form->handleRequest($request);
 
@@ -82,14 +95,7 @@ class IndexController extends AbstractController
     #[Route('/article/edit/{id}', name: 'edit_article', methods: ['GET', 'POST'])]
     public function edit(Request $request, Article $article): Response
     {
-        $form = $this->createFormBuilder($article)
-            ->add('nom', TextType::class, ['attr' => ['class' => 'form-control']])
-            ->add('prix', NumberType::class, ['attr' => ['class' => 'form-control']])
-            ->add('save', SubmitType::class, [
-                'label' => 'Modifier',
-                'attr' => ['class' => 'btn btn-primary mt-3']
-            ])
-            ->getForm();
+        $form = $this->createForm(ArticleType::class, $article);
 
         $form->handleRequest($request);
 

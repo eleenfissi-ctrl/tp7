@@ -9,6 +9,7 @@
         <div class="card-body">
             <h5 class="card-title">{{ article.nom }}</h5>
             <p class="card-text">Prix : {{ article.prix }} €</p>
+            <p class="card-text">Catégorie : {{ article.category ? article.category.titre : 'Aucune' }}</p>
             <a href="/" class="btn btn-secondary">Retour</a>
             <a href="/article/edit/{{ article.id }}" class="btn btn-warning">Modifier</a>
         </div>

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Catégorie{% endblock %}
+
+{% block body %}
+    <h1>Ajouter une Catégorie</h1>
+
+    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-success mt-3">Créer</button>
+    {{ form_end(form) }}
+
+    <a href="/" class="btn btn-link">Retour à la liste</a>
+{% endblock %}

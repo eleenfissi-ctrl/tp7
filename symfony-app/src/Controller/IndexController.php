@@ -4,8 +4,14 @@ namespace App\Controller;
 
 use App\Entity\Article;
 use App\Entity\Category;
+use App\Entity\PropertySearch;
+use App\Entity\CategorySearch;
+use App\Entity\PriceSearch;
 use App\Form\ArticleType;
 use App\Form\CategoryType;
+use App\Form\PropertySearchType;
+use App\Form\CategorySearchType;
+use App\Form\PriceSearchType;
 use App\Repository\ArticleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -43,11 +49,72 @@ class IndexController extends AbstractController
     }
 
     #[Route('/', name: 'article_list')]
-    public function index(ArticleRepository $articleRepository): Response
+    public function home(Request $request): Response
     {
-        $articles = $articleRepository->findAll();
+        $propertySearch = new PropertySearch();
+        $form = $this->createForm(PropertySearchType::class, $propertySearch);
+        $form->handleRequest($request);
+        $articles = [];
+        if ($form->isSubmitted() && $form->isValid()) {
+            $nom = $propertySearch->getNom();
+            $articles =
+                $this->entityManager->getRepository(Article::class)->findBy(['nom' => $nom]);
+        } else {
+            $articles = $this->entityManager->getRepository(Article::class)->findAll();
+        }
         return $this->render('articles/index.html.twig', [
-            'articles' => $articles
+            'articles' => $articles,
+            'form' => $form->createView()
+        ]);
+    }
+
+    #[Route('/article/search/category', name: 'article_search_category')]
+    public function searchByCategory(Request $request): Response
+    {
+        $categorySearch = new CategorySearch();
+        $form = $this->createForm(CategorySearchType::class, $categorySearch);
+        $form->handleRequest($request);
+
+        $articles = [];
+        if ($form->isSubmitted() && $form->isValid()) {
+            $category = $categorySearch->getCategory();
+            if ($category) {
+                $articles =
+                    $this->entityManager->getRepository(Article::class)->findBy(['category' =>
+                    $category]);
+            }
+        }
+        return $this->render('articles/searchCategory.html.twig', [
+            'articles' => $articles,
+            'form' => $form->createView()
+        ]);
+    }
+
+    #[Route('/article/search/price', name: 'article_search_price')]
+    public function searchByPrice(Request $request): Response
+    {
+        $priceSearch = new PriceSearch();
+        $form = $this->createForm(PriceSearchType::class, $priceSearch);
+        $form->handleRequest($request);
+        $articles = [];
+        if ($form->isSubmitted() && $form->isValid()) {
+            $minPrice = $priceSearch->getMinPrice();
+            $maxPrice = $priceSearch->getMaxPrice();
+            $articles = $this->entityManager->getRepository(Article::class)->findAll();
+            $filteredArticles = [];
+            foreach ($articles as $article) {
+                $prix = $article->getPrix();
+                $passesMin = $minPrice === null || $prix >= $minPrice;
+                $passesMax = $maxPrice === null || $prix <= $maxPrice;
+                if ($passesMin && $passesMax) {
+                    $filteredArticles[] = $article;
+                }
+            }
+            $articles = $filteredArticles;
+        }
+        return $this->render('articles/searchPrice.html.twig', [
+            'articles' => $articles,
+            'form' => $form->createView()
         ]);
     }
 

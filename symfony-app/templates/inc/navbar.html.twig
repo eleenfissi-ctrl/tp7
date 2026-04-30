@@ -10,8 +10,16 @@
           <a class="nav-link" href="/">Liste des Articles</a>
         </li>
         <li class="nav-item">
-          <a href="{{ path('new_category') }}" class="nav-link">Ajouter
-           catégorie</a>
+          <a href="{{ path('new_category') }}" class="nav-link">Ajouter catégorie</a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Rechercher
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a class="dropdown-item" href="{{ path('article_search_category') }}">Par catégorie</a></li>
+            <li><a class="dropdown-item" href="{{ path('article_search_price') }}">Par prix</a></li>
+          </ul>
         </li>
         <li class="nav-item">
           <a class="nav-link btn btn-primary text-white ms-lg-3 px-3" href="/article/new">➕ Nouveau</a>

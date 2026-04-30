@@ -3,7 +3,19 @@
 {% block title %}Liste des Articles{% endblock %}
 
 {% block body %}
-    <h1>Liste des Articles</h1>
+    <div class="container mt-4">
+        <h1>Liste des Articles</h1>
+        {# Search by name form #}
+        <div class="row mb-4">
+            <div class="col-md-6">
+                {{ form_start(form) }}
+                <div class="input-group">
+                    {{ form_widget(form.nom, {'attr': {'class': 'form-control', 'placeholder': 'Rechercher par nom...'}}) }}
+                    <button type="submit" class="btn btn-primary">Rechercher</button>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
 
     {% if articles %}
         <table class="table table-striped">
@@ -35,4 +47,5 @@
     {% endif %}
 
     <a href="/article/new" class="btn btn-primary">Ajouter un article</a>
+    </div>
 {% endblock %}
